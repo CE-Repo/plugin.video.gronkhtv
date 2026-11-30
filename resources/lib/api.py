@@ -6,7 +6,13 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional, Tuple
 
-from .constants import BACKENDS, MOST_VIEWED_COUNT, SEARCH_ENDPOINT, SEARCH_PAGE_SIZE
+from .constants import (
+    BACKENDS,
+    MOST_VIEWED_COUNT,
+    NEWEST_ORDER,
+    SEARCH_ENDPOINT,
+    SEARCH_PAGE_SIZE,
+)
 from .http import api_get, api_post_json, ensure_session
 from .utils import log, remove_emojis, safe_float, safe_int
 
@@ -214,14 +220,14 @@ def get_newest_items(page: int = 1) -> Tuple[List[Dict[str, Any]], int, int]:
     Fetch the newest streams page by page via ``POST /videos/search``.
 
     Uses the same endpoint the gronkh.tv web frontend calls when loading
-    ``/streams/`` — ``POST /videos/search`` with ``order=created_at``,
+    ``/streams/`` — ``POST /videos/search`` with ``order=episode``,
     ``dir=desc``, and an explicit page number.  This gives access to the full
     archive (944+ videos) rather than just the small discovery feed.
 
     Returns a tuple of ``(items, current_page, last_page)``.
     """
     payload: Dict[str, Any] = {
-        "order": "created_at",
+        "order": NEWEST_ORDER,
         "dir": "desc",
         "page": safe_int(page, 1),
     }
@@ -240,7 +246,7 @@ def search_video_items(query: str, page: int = 1) -> List[Dict[str, Any]]:
     payload = {
         "query": query,
         "page": safe_int(page, 1),
-        "order": "created_at",
+        "order": NEWEST_ORDER,
         "dir": "desc",
     }
     return items_from_response(api_post_json(SEARCH_ENDPOINT, payload))

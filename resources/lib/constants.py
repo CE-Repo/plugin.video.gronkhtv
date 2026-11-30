@@ -50,6 +50,11 @@ BACKENDS: dict[str, str] = {
     "streams": "promoted/streams",
 }
 SEARCH_ENDPOINT = "videos/search"
+
+# Sort key for "newest first".  The backend no longer accepts ``created_at``
+# (HTTP 422 "The selected order is invalid"); ``episode`` + ``desc`` returns
+# all videos in descending upload order.
+NEWEST_ORDER = "episode"
 MOST_VIEWED_COUNT = 40
 
 # How many items the search endpoint returns per page (server-side constant).
@@ -83,6 +88,7 @@ HTTP_MESSAGES: dict[int, str] = {
     403: "Zugriff verweigert (403)",
     404: "Nicht gefunden (404)",
     408: "Zeitüberschreitung der Anfrage (408)",
+    422: "Ungültige Anfrageparameter (422)",
     429: "Zu viele Anfragen (429)",
     500: "Interner Serverfehler (500)",
     502: "Ungültiges Gateway (502)",
