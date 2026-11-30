@@ -50,6 +50,14 @@ BACKENDS: dict[str, str] = {
     "streams": "promoted/streams",
 }
 SEARCH_ENDPOINT = "videos/search"
+
+# Search restricted to full streams (no Let's Play episodes), as used by the
+# web frontend's stream archive.  The path suffix is the backend VideoType.
+STREAM_SEARCH_ENDPOINT = "videos/search/stream"
+
+# Sort key for "newest first" ("Hochgeladen" on gronkh.tv).  The backend no
+# longer accepts ``created_at`` (HTTP 422 "The selected order is invalid").
+NEWEST_ORDER = "uploaded"
 MOST_VIEWED_COUNT = 40
 
 # How many items the search endpoint returns per page (server-side constant).
@@ -83,6 +91,7 @@ HTTP_MESSAGES: dict[int, str] = {
     403: "Zugriff verweigert (403)",
     404: "Nicht gefunden (404)",
     408: "Zeitüberschreitung der Anfrage (408)",
+    422: "Ungültige Anfrageparameter (422)",
     429: "Zu viele Anfragen (429)",
     500: "Interner Serverfehler (500)",
     502: "Ungültiges Gateway (502)",

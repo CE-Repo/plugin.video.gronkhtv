@@ -18,6 +18,7 @@ from .api import (
     chapter_title,
     duration,
     episode,
+    episode_number,
     find_chapters,
     playlist_endpoint,
     thumbnail,
@@ -182,7 +183,8 @@ def build_video_list_item(video: Dict[str, Any]) -> Tuple[xbmcgui.ListItem, str]
     title = remove_emojis(video.get("title") or "Ohne Titel")
     owner = channel_name(video)
     views = safe_int(video.get("views"))
-    comment_count = safe_int(video.get("comment_count"))
+    meta = video.get("meta") if isinstance(video.get("meta"), dict) else {}
+    comment_count = safe_int(video.get("comment_count") or meta.get("comment_count"))
 
     item = xbmcgui.ListItem(label=title)
     if context_items:
@@ -194,11 +196,14 @@ def build_video_list_item(video: Dict[str, Any]) -> Tuple[xbmcgui.ListItem, str]
     tag.setWriters([owner])
     tag.setDuration(duration(video))
     tag.setCountries(["Deutschland"])
-    tag.setPlot(build_video_plot(video, date_string, ep, views, comment_count, context_items))
+    ep_number = episode_number(video)
+    tag.setPlot(
+        build_video_plot(video, date_string, ep_number, views, comment_count, context_items)
+    )
 
     try:
-        if isinstance(ep, int) or (isinstance(ep, str) and ep.isdigit()):
-            tag.setEpisode(int(ep))
+        if ep_number.isdigit():
+            tag.setEpisode(int(ep_number))
     except Exception:
         pass
 
