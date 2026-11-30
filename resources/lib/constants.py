@@ -51,10 +51,13 @@ BACKENDS: dict[str, str] = {
 }
 SEARCH_ENDPOINT = "videos/search"
 
-# Sort key for "newest first".  The backend no longer accepts ``created_at``
-# (HTTP 422 "The selected order is invalid"); ``episode`` + ``desc`` returns
-# all videos in descending upload order.
-NEWEST_ORDER = "episode"
+# Search restricted to full streams (no Let's Play episodes), as used by the
+# web frontend's stream archive.  The path suffix is the backend VideoType.
+STREAM_SEARCH_ENDPOINT = "videos/search/stream"
+
+# Sort key for "newest first" ("Hochgeladen" on gronkh.tv).  The backend no
+# longer accepts ``created_at`` (HTTP 422 "The selected order is invalid").
+NEWEST_ORDER = "uploaded"
 MOST_VIEWED_COUNT = 40
 
 # How many items the search endpoint returns per page (server-side constant).

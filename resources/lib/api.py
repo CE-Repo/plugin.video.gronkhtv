@@ -12,6 +12,7 @@ from .constants import (
     NEWEST_ORDER,
     SEARCH_ENDPOINT,
     SEARCH_PAGE_SIZE,
+    STREAM_SEARCH_ENDPOINT,
 )
 from .http import api_get, api_post_json, ensure_session
 from .utils import log, remove_emojis, safe_float, safe_int
@@ -72,6 +73,13 @@ def video_id(video: Dict[str, Any]) -> str:
 def episode(video: Dict[str, Any]) -> Any:
     value = video.get("episode")
     return video_id(video) if value is None else value
+
+
+def episode_number(video: Dict[str, Any]) -> str:
+    """Human-readable episode number (``meta.episode``), or ``""``."""
+    meta = video.get("meta") if isinstance(video.get("meta"), dict) else {}
+    value = video.get("episode") or meta.get("episode")
+    return "" if value is None else str(value)
 
 
 def duration(video: Dict[str, Any]) -> int:
@@ -217,12 +225,12 @@ def get_backend_items(backend: str) -> List[Dict[str, Any]]:
 
 def get_newest_items(page: int = 1) -> Tuple[List[Dict[str, Any]], int, int]:
     """
-    Fetch the newest streams page by page via ``POST /videos/search``.
+    Fetch the newest full streams page by page via ``POST /videos/search/stream``.
 
-    Uses the same endpoint the gronkh.tv web frontend calls when loading
-    ``/streams/`` — ``POST /videos/search`` with ``order=episode``,
-    ``dir=desc``, and an explicit page number.  This gives access to the full
-    archive (944+ videos) rather than just the small discovery feed.
+    Mirrors the gronkh.tv stream archive sorted by "Hochgeladen":
+    ``order=uploaded``, ``dir=desc`` and an explicit page number.  The
+    ``/stream`` suffix limits results to full streams, so Let's Play episodes
+    are not mixed in.
 
     Returns a tuple of ``(items, current_page, last_page)``.
     """
@@ -231,7 +239,7 @@ def get_newest_items(page: int = 1) -> Tuple[List[Dict[str, Any]], int, int]:
         "dir": "desc",
         "page": safe_int(page, 1),
     }
-    data = api_post_json(SEARCH_ENDPOINT, payload)
+    data = api_post_json(STREAM_SEARCH_ENDPOINT, payload)
     items = items_from_response(data)
     current_page, last_page = pagination_from_response(data)
     log(
